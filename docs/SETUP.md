@@ -41,7 +41,7 @@ It never resets the database, never repairs migration history, never deletes dat
 
 ## Then, on Hostinger
 
-1. Open your Node.js app's **Environment variables** and add:
+1. Open your Web App's **Environment variables** and add:
 
    | Variable | Value |
    | --- | --- |
@@ -50,7 +50,6 @@ It never resets the database, never repairs migration history, never deletes dat
    | `SUPABASE_SECRET_KEY` | the Secret key (`sb_secret_…`). Copy it yourself from **Project Settings → API Keys**. Server only: never share it or put it in code |
    | `TRUSTED_PROXY` | `hostinger` |
    | `NEXT_PUBLIC_SITE_URL` | your website's address, e.g. `https://harbourkitchen.ie` |
-   | `ORDER_IP_SALT` | optional: any long random string |
 
 2. **Redeploy.** The public values are built into the site, so every change needs a rebuild.
 3. Open `/admin` on your site, sign in with your owner account and click **Import sample menu**. It copies the restaurant in `lib/seed.ts` (with your changes from step 3) into your database. Or start from an empty menu.

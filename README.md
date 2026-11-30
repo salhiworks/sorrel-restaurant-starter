@@ -35,7 +35,7 @@ The mode switches automatically when the Supabase environment variables are pres
 2. **Deploy on Hostinger without Supabase**: your site is online in Demo Mode within minutes.
 3. **Customise with Claude Desktop**: your name, photos, colours and words.
 4. **Connect Supabase**: real orders and a private, password-protected dashboard.
-5. **Configure your restaurant and launch.**
+5. **Configure your restaurant and test your first order.**
 
 ## Step 1: Get the starter
 
@@ -52,14 +52,15 @@ Open http://localhost:3000 for the website and http://localhost:3000/admin for t
 
 ## Step 2: Deploy on Hostinger (no database yet)
 
-Sorrel is a Next.js app, so it needs a **Node.js web app** on Hostinger (not static hosting).
+Sorrel is a Next.js app, so it needs a **Node.js Web App** on Hostinger (not static hosting).
 
-1. In hPanel, add a **Node.js web app** and connect your GitHub repository.
-2. Use:
-   - **Node version:** 22
-   - **Build command:** `npm run build`
-   - **Start command:** `npm run start`
-3. Don't add any environment variables yet. Deploy.
+1. In hPanel, go to **Websites → Create site → Web App**.
+2. Choose your domain, or use a temporary domain for now.
+3. Select **Import Git Repository**, authorize GitHub and select your copy of Sorrel.
+4. Review the settings Hostinger detects: it normally recognises Next.js and fills them in for you.
+5. Don't add any environment variables yet. Deploy.
+
+Settings not detected? Choose the Next.js preset with Node.js 22, the build command `npm run build` and the start command `npm run start`.
 
 You get the full website and the demo dashboard at `/admin`. Demo orders and dashboard edits stay in each visitor's own browser and are never sent anywhere; the site says so clearly.
 
@@ -95,7 +96,7 @@ Claude does the technical setup with the Supabase CLI pinned in this project (`n
 
    `npm run setup` skips what's already done, creates your owner account (email and a password of at least 10 characters, never saved), checks that public sign-ups are off, and prints the values for Hostinger. `npm run setup -- --check` only reports and changes nothing.
 
-4. In Hostinger, open your Node.js app's **Environment variables** and add:
+4. In Hostinger, open your Web App's **Environment variables** and add:
 
    | Variable | Value |
    |---|---|
@@ -103,8 +104,7 @@ Claude does the technical setup with the Supabase CLI pinned in this project (`n
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the publishable key (`sb_publishable_…`; printed too) |
    | `SUPABASE_SECRET_KEY` | the secret key (`sb_secret_…`), copied from Supabase → **Project Settings → API Keys**. Server only; never share it or put it in code |
    | `TRUSTED_PROXY` | `hostinger` (see [Order rate limiting behind a proxy](#order-rate-limiting-behind-a-proxy)) |
-   | `NEXT_PUBLIC_SITE_URL` | your domain, e.g. `https://harbourkitchen.ie` |
-   | `ORDER_IP_SALT` | optional: any long random string |
+   | `NEXT_PUBLIC_SITE_URL` | your website's address, e.g. `https://harbourkitchen.ie` |
 
 5. **Redeploy** (rebuild). Public values are built into the site, so rebuild after changing any of them.
    - *"Could not load the menu from Supabase"*: a key is wrong or the database step didn't finish (`npm run setup -- --check` tells you). The site never falls back to sample data in Production Mode.
@@ -114,7 +114,7 @@ Claude does the technical setup with the Supabase CLI pinned in this project (`n
 
 No CLI? [docs/SETUP.md](docs/SETUP.md#without-the-cli-fallback) has the same setup by hand in the SQL Editor.
 
-## Step 5: Configure your restaurant and launch
+## Step 5: Configure your restaurant and test
 
 - [ ] Settings → restaurant name, address, phone, email, map link
 - [ ] Settings → opening hours and **timezone**. Customers can order "as soon as possible" while you're open, and pre-order for later the same day before you open. Outside those times, checkout is closed.
@@ -122,7 +122,8 @@ No CLI? [docs/SETUP.md](docs/SETUP.md#without-the-cli-fallback) has the same set
 - [ ] Menu → your dishes, prices, allergens and photos
 - [ ] Menu → choose which dishes appear in the homepage showcase
 - [ ] Place a test order, then move it through the statuses in **Orders**
-- [ ] Connect your domain in Hostinger
+
+Started on a temporary domain? Connect your own domain to the Web App in Hostinger, then change `NEXT_PUBLIC_SITE_URL` to the new address and redeploy.
 
 ---
 
@@ -152,7 +153,7 @@ tests/               unit tests, plus security tests against a real Supabase pro
 - If a price changed while the customer was on the checkout page, the order is refused and the page shows the new total. A different amount is never charged silently.
 - The order and its lines are written in one transaction by a database function only the server key can call (`place_order`). It also checks the lines add up.
 - Duplicate protection: each checkout carries a one-time key, so a double tap or a retry after a lost connection returns the same order instead of creating a second one.
-- Abuse prevention: a honeypot field, a minimum form-fill time, and rate limits enforced inside the database (8 orders per connection and 60 orders site-wide per 10 minutes), so they hold even with several servers. IP addresses are stored only as salted hashes. Adjust the limits at the top of `app/actions/orders.ts`.
+- Abuse prevention: a honeypot field, a minimum form-fill time, and rate limits enforced inside the database (8 orders per connection and 60 orders site-wide per 10 minutes), so they hold even with several servers. IP addresses are stored only as salted hashes; the salt is your Secret key unless you set the optional `ORDER_IP_SALT` (any long random string). Adjust the limits at the top of `app/actions/orders.ts`.
 
 **Order rate limiting behind a proxy**
 
