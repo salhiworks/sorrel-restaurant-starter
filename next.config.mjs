@@ -1,6 +1,7 @@
 // Plain JavaScript (not next.config.ts) so Node.js loads it directly: on hosts where Next.js
 // falls back to its WASM compiler (Hostinger), a TypeScript config fails to load.
-import { PHASE_PRODUCTION_BUILD } from "next/constants.js"
+// It exports a config object, not a function: Hostinger wraps this file to add
+// `output: "standalone"`, and a function config is lost in that wrapper.
 
 /**
  * Catches set-up mistakes when building, instead of after launch:
@@ -113,18 +114,17 @@ const nextConfig = {
     // Dish photos are resized in the browser before upload, so 4 MB is generous.
     serverActions: { bodySizeLimit: "4mb" },
   },
+  // Hostinger runs the bundled server in .next/standalone (it also sets this for every Next.js build).
+  output: "standalone",
   poweredByHeader: false,
 }
 
-/**
- * @param {string} phase
- * @returns {import("next").NextConfig}
- */
-export default function config(phase) {
-  // The config is loaded more than once per build; warn only the first time.
-  if (phase === PHASE_PRODUCTION_BUILD && !process.env.__SORREL_ENV_CHECKED) {
-    checkEnvironment()
-    process.env.__SORREL_ENV_CHECKED = "1"
-  }
-  return nextConfig
+// Check the environment only when building (`next build`, or `npm run build` on a host).
+// The config is loaded more than once per build; warn only the first time.
+const building = process.argv.includes("build") || process.env.npm_lifecycle_event === "build"
+if (building && !process.env.__SORREL_ENV_CHECKED) {
+  checkEnvironment()
+  process.env.__SORREL_ENV_CHECKED = "1"
 }
+
+export default nextConfig
