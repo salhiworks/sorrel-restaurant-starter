@@ -1,5 +1,6 @@
-import type { NextConfig } from "next"
-import { PHASE_PRODUCTION_BUILD } from "next/constants"
+// Plain JavaScript (not next.config.ts) so Node.js loads it directly: on hosts where Next.js
+// falls back to its WASM compiler (Hostinger), a TypeScript config fails to load.
+import { PHASE_PRODUCTION_BUILD } from "next/constants.js"
 
 /**
  * Catches set-up mistakes when building, instead of after launch:
@@ -27,7 +28,8 @@ function checkEnvironment() {
   }
   const url = env.NEXT_PUBLIC_SUPABASE_URL ?? ""
   const publicKey = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
-  const problems: string[] = []
+  /** @type {string[]} */
+  const problems = []
 
   const leaked = Object.keys(env).filter(
     (k) => k.startsWith("NEXT_PUBLIC_") && (/SECRET|SERVICE_ROLE/.test(k) || (env[k] ?? "").startsWith("sb_secret_")),
@@ -82,7 +84,8 @@ const adminHeaders = publicDemo
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
     ]
 
-const nextConfig: NextConfig = {
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: [...securityHeaders, ...framing] },
@@ -92,7 +95,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
-    root: __dirname,
+    root: import.meta.dirname,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
@@ -113,7 +116,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 }
 
-export default function config(phase: string): NextConfig {
+/**
+ * @param {string} phase
+ * @returns {import("next").NextConfig}
+ */
+export default function config(phase) {
   // The config is loaded more than once per build; warn only the first time.
   if (phase === PHASE_PRODUCTION_BUILD && !process.env.__SORREL_ENV_CHECKED) {
     checkEnvironment()

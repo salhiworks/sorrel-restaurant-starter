@@ -88,7 +88,7 @@ const confirm = async (question) => !CHECK && /^(y|yes|)$/i.test(await ask(`  ${
 async function tools() {
   step(1, "Tools")
   const [major, minor] = process.versions.node.split(".").map(Number)
-  if (major < 20 || (major === 20 && minor < 9)) throw new Stop(`Node.js 20.9 or newer is needed; this is ${process.versions.node}.`)
+  if (major < 22 || (major === 22 && minor < 12)) throw new Stop(`Node.js 22.12 or newer is needed; this is ${process.versions.node}.`)
   ok(`Node.js ${process.versions.node}`)
   const version = trySupabase(["--version"])?.match(/\d+\.\d+\.\d+/)?.[0]
   if (!version) throw new Stop("The Supabase CLI didn't start. Run npm install first.")

@@ -27,7 +27,7 @@ npm run setup
 
 It walks through every step, explaining and asking before each change:
 
-1. **Tools**: Node.js 20.9 or newer, the pinned Supabase CLI, and your Supabase login.
+1. **Tools**: Node.js 22.12 or newer, the pinned Supabase CLI, and your Supabase login.
 2. **Project**: links this folder to your project and shows its name and address first.
 3. **Database**: reads the project's migration history and stops if it holds migrations from another app. It shows a dry run, then applies `supabase/migrations` with `npx supabase db push`: the tables, the security rules (Row Level Security), the order function and the `dish-images` photo storage.
 4. **Database check**: Row Level Security on all six tables, the photo storage and the order function.
