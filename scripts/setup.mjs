@@ -64,7 +64,11 @@ const trySupabase = (args, options) => {
     return null
   }
 }
-const query = (sql) => supabase(["db", "query", ...target, sql], { json: true }).rows ?? []
+// The CLI returns a plain list of rows in a normal terminal, and wraps them as { rows } when it detects an AI agent.
+const query = (sql) => {
+  const result = supabase(["db", "query", ...target, sql], { json: true })
+  return Array.isArray(result) ? result : (result?.rows ?? [])
+}
 
 const rl = process.stdin.isTTY ? createInterface({ input: process.stdin, output: process.stdout, terminal: true }) : null
 function ask(question, { hidden = false } = {}) {
